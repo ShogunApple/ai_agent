@@ -1,7 +1,7 @@
 import os
+import argparse
 from dotenv import load_dotenv
 from google import genai
-from python import argparse
 
 load_dotenv()
 api_key = os.environ.get("GEMINI_API_KEY")
@@ -13,8 +13,14 @@ def main():
     if api_key is None:
         raise RuntimeError("The API key was not found (None)")
     
+    #Get the prompt from the user
+    parser = argparse.ArgumentParser(description="Get a response from the chatbot")
+    parser.add_argument("user_prompt", type=str, help="This is what the User wants to ask the chatbot")
+    args = parser.parse_args()
+    contents = args.user_prompt
+
     #Get a response from the model and use it
-    response = client.models.generate_content(model="gemini-2.5-flash", contents="Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum.")
+    response = client.models.generate_content(model="gemini-2.5-flash", contents=contents)
     if response.usage_metadata is not None:
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
         print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
